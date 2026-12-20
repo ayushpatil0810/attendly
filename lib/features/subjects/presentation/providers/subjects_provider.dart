@@ -12,12 +12,12 @@ final subjectRepositoryProvider = Provider<SubjectRepository>((ref) {
 });
 
 final activeSemesterSubjectsProvider = StreamProvider<List<Subject>>((ref) {
-  final activeSemester = ref.watch(activeSemesterProvider);
-  if (activeSemester == null) {
+  final semesterId = ref.watch(activeSemesterProvider.select((s) => s?.id));
+  if (semesterId == null) {
     return Stream.value([]);
   }
   final repo = ref.watch(subjectRepositoryProvider);
-  return repo.watchSubjectsForSemester(activeSemester.id);
+  return repo.watchSubjectsForSemester(semesterId);
 });
 
 class SubjectController extends AsyncNotifier<void> {

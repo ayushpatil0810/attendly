@@ -94,12 +94,12 @@ final currentMonthProvider = NotifierProvider<CurrentMonthNotifier, DateTime>(
 /// Watches all sessions for the active semester
 final activeSemesterSessionsStreamProvider =
     StreamProvider<List<AttendanceSession>>((ref) {
-      final activeSemester = ref.watch(activeSemesterProvider);
-      if (activeSemester == null) {
+      final semesterId = ref.watch(activeSemesterProvider.select((s) => s?.id));
+      if (semesterId == null) {
         return Stream.value([]);
       }
       final repo = ref.watch(attendanceRepositoryProvider);
-      return repo.watchSessionsForSemester(activeSemester.id);
+      return repo.watchSessionsForSemester(semesterId);
     });
 
 /// Watches sessions for a specific date in the active semester

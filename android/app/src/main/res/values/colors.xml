@@ -3,42 +3,20 @@
     <color name="ic_launcher_background">#FFFFFF</color>
     <color name="splash_background">#FFFFFF</color>
 
-    <!-- Attendly Apple HIG Widget Tokens (Light Mode) -->
     <color name="widget_card_bg">#FFFFFF</color>
-    <color name="widget_border">#E5E5EA</color>
-    <color name="widget_track">#E5E5EA</color>
-    <color name="widget_ink">#000000</color>
-    <color name="widget_muted_ink">#6C6C70</color>
-    <color name="widget_subtle_ink">#8E8E93</color>
-    <color name="widget_pure_white">#FFFFFF</color>
-
-    <!-- Brand & Accent (Apple System Blue) -->
+    <color name="widget_card_highlight">#F0F7FF</color>
+    <color name="widget_panel">#EDF5FF</color>
+    <color name="widget_tile">#E1EEFF</color>
+    <color name="widget_border">#D9E9F8</color>
+    <color name="widget_track">#DCE8F4</color>
+    <color name="widget_meter_goal">#AFD1F5</color>
+    <color name="widget_ink">#101823</color>
+    <color name="widget_muted_ink">#526273</color>
     <color name="widget_brand_primary">#007AFF</color>
-
-    <!-- Status Meeting (Apple System Green) -->
-    <color name="widget_brand_green">#34C759</color>
-    <color name="widget_badge_meeting_bg">#E8F8EE</color>
-    <color name="widget_badge_meeting_text">#1F7A38</color>
-
-    <!-- Status Below (Apple System Red) -->
-    <color name="widget_brand_red">#FF3B30</color>
-    <color name="widget_badge_below_bg">#FDEBEC</color>
-    <color name="widget_badge_below_text">#D70015</color>
-
-    <!-- Status Neutral (Apple System Orange / Gray) -->
-    <color name="widget_brand_orange">#FF9500</color>
-    <color name="widget_badge_neutral_bg">#F2F2F7</color>
-    <color name="widget_badge_neutral_text">#6C6C70</color>
-
-    <!-- Backward Compatibility Aliases -->
-    <color name="widget_warm_white">#FFFFFF</color>
-    <color name="widget_brand_violet">#007AFF</color>
-    <color name="widget_ink_violet">#007AFF</color>
-    <color name="widget_soft_lavender">#F2F2F7</color>
-    <color name="widget_brand_mint">#34C759</color>
-    <color name="widget_ink_mint">#1F7A38</color>
-    <color name="widget_soft_mint">#E8F8EE</color>
-    <color name="widget_brand_coral">#FF3B30</color>
-    <color name="widget_ink_coral">#D70015</color>
-    <color name="widget_soft_coral">#FDEBEC</color>
+    <color name="widget_brand_ink">#0055B8</color>
+    <color name="widget_button">#0865D9</color>
+    <color name="widget_button_ink">#FFFFFF</color>
+    <color name="widget_status_meeting">#176D48</color>
+    <color name="widget_status_below">#A32637</color>
+    <color name="widget_status_provisional">#785000</color>
 </resources>

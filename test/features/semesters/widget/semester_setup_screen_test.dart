@@ -8,6 +8,10 @@ import 'package:attendly/core/database/app_database.dart';
 import 'package:attendly/core/providers/database_provider.dart';
 import 'package:attendly/core/services/notification_service.dart';
 import 'package:attendly/core/shared/widgets/app_button.dart';
+import 'package:attendly/core/shared/widgets/apple/apple_list_tile.dart';
+import 'package:attendly/core/theme/app_icons.dart';
+import 'package:attendly/core/theme/app_theme.dart';
+import 'package:attendly/features/attendance/domain/entities/attendance_calculation_method.dart';
 import 'package:attendly/features/onboarding/presentation/providers/onboarding_provider.dart';
 import 'package:attendly/features/semesters/data/repositories/semester_repository_impl.dart';
 import 'package:attendly/features/semesters/presentation/screens/semester_setup_screen.dart';
@@ -53,7 +57,7 @@ void main() {
     await db.close();
   });
 
-  Widget createWidgetUnderTest() {
+  Widget createWidgetUnderTest({ThemeData? theme}) {
     final router = GoRouter(
       initialLocation: '/setup',
       routes: [
@@ -73,7 +77,7 @@ void main() {
           _FakeNotificationService(),
         ),
       ],
-      child: MaterialApp.router(routerConfig: router),
+      child: MaterialApp.router(routerConfig: router, theme: theme),
     );
   }
 
@@ -95,10 +99,16 @@ void main() {
   });
 
   testWidgets(
-    'SemesterSetupScreen successfully creates semester with valid input',
+    'SemesterSetupScreen shows both formulas and saves 50/50 by default',
     (tester) async {
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pumpAndSettle();
+
+      expect(find.text('(Lecture % + Lab %) / 2'), findsOneWidget);
+      expect(
+        find.text('(Total Attended / Total Conducted) × 100'),
+        findsOneWidget,
+      );
 
       // Enter name
       await tester.enterText(find.byType(TextFormField), 'Semester 3');
@@ -115,8 +125,27 @@ void main() {
       expect(semesters.length, equals(1));
       expect(semesters.first.name, equals('Semester 3'));
       expect(semesters.first.attendanceThreshold, equals(0.75));
+      expect(
+        semesters.first.calculationMethod,
+        AttendanceCalculationMethod.componentAverage,
+      );
     },
   );
+
+  testWidgets('SemesterSetupScreen can select Equal weight', (tester) async {
+    await tester.pumpWidget(createWidgetUnderTest());
+    await tester.pumpAndSettle();
+
+    final equalWeight = find.text('Equal weight');
+    await tester.ensureVisible(equalWeight);
+    await tester.tap(equalWeight);
+    await tester.pumpAndSettle();
+
+    final group = tester.widget<RadioGroup<AttendanceCalculationMethod>>(
+      find.byType(RadioGroup<AttendanceCalculationMethod>),
+    );
+    expect(group.groupValue, AttendanceCalculationMethod.rawCombined);
+  });
 
   testWidgets('renders Scan QR to Import Semester button', (tester) async {
     await tester.pumpWidget(createWidgetUnderTest());
@@ -126,5 +155,33 @@ void main() {
       find.widgetWithText(AppButton, 'Scan QR to Import Semester'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('reminder shows a white switch thumb and a Settings icon tile', (
+    tester,
+  ) async {
+    for (final theme in [AppTheme.lightTheme, AppTheme.darkTheme]) {
+      await tester.pumpWidget(createWidgetUnderTest(theme: theme));
+      await tester.pumpAndSettle();
+
+      final switchFinder = find.byType(Switch);
+      final reminderSwitch = tester.widget<Switch>(switchFinder);
+      expect(reminderSwitch.value, isTrue);
+      expect(reminderSwitch.activeThumbColor, Colors.white);
+      expect(reminderSwitch.activeTrackColor, theme.colorScheme.primary);
+
+      final tile = tester.widget<AppleIconTile>(find.byType(AppleIconTile));
+      expect(tile.icon, AppIcons.notification);
+      expect(tile.iconColor, Colors.white);
+      expect(tile.backgroundColor, theme.colorScheme.primary);
+
+      await tester.ensureVisible(switchFinder);
+      await tester.tap(switchFinder);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Switch>(switchFinder).value, isFalse);
+      expect(find.text('Preferred Reminder Time'), findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 }

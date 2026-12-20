@@ -41,7 +41,7 @@ class _SemesterFormSheetState extends ConsumerState<SemesterFormSheet> {
     _nameController = TextEditingController(text: sem?.name ?? '');
     _thresholdPercent = (sem?.attendanceThreshold ?? 0.75) * 100;
     _calculationMethod =
-        sem?.calculationMethod ?? AttendanceCalculationMethod.rawCombined;
+        sem?.calculationMethod ?? AttendanceCalculationMethod.componentAverage;
     _startDate = sem?.startDate;
     _endDate = sem?.endDate;
   }

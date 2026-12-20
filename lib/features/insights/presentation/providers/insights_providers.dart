@@ -52,6 +52,11 @@ final insightObservationGeneratorProvider =
 /// Applies date-range, subject, and component filters consistently to all analytics.
 final filteredSemesterAttendanceSummaryProvider =
     Provider<AsyncValue<SemesterAttendanceSummary?>>((ref) {
+      final filter = ref.watch(insightsFilterProvider);
+      if (filter.isDefault) {
+        return ref.watch(semesterAttendanceSummaryProvider);
+      }
+
       final activeSemester = ref.watch(activeSemesterProvider);
       if (activeSemester == null) {
         return const AsyncData(null);
@@ -59,7 +64,6 @@ final filteredSemesterAttendanceSummaryProvider =
 
       final subjectsAsync = ref.watch(activeSemesterSubjectsProvider);
       final sessionsAsync = ref.watch(activeSemesterSessionsStreamProvider);
-      final filter = ref.watch(insightsFilterProvider);
 
       if (!subjectsAsync.hasValue || !sessionsAsync.hasValue) {
         if (subjectsAsync.hasError) {

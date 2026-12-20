@@ -53,13 +53,14 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
   }
 
   void _handleWidgetUri(Uri uri) {
-    if (uri.host == 'quick-log' || uri.path.contains('quick-log')) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          showQuickLogSheet(context: context);
-        }
-      });
+    if (!mounted || (uri.host != 'quick-log' && !uri.path.contains('quick-log'))) {
+      return;
     }
+    final binding = WidgetsBinding.instance;
+    binding.addPostFrameCallback((_) {
+      if (mounted) showQuickLogSheet(context: context);
+    });
+    binding.ensureVisualUpdate();
   }
 
   @override

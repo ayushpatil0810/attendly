@@ -34,6 +34,10 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- HomeWidget handles launcher intents through its own channel. -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="false" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -50,6 +54,7 @@
         <!-- Small Attendance Widget Provider (2x2) -->
         <receiver
             android:name=".SmallAttendanceWidgetProvider"
+            android:label="@string/widget_small_name"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -62,6 +67,7 @@
         <!-- Medium Attendance Widget Provider (4x2) -->
         <receiver
             android:name=".MediumAttendanceWidgetProvider"
+            android:label="@string/widget_medium_name"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

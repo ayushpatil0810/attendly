@@ -1,17 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
-        <shape android:shape="rectangle">
-            <corners android:radius="4dp" />
+        <shape>
             <solid android:color="@color/widget_track" />
+            <corners android:radius="4dp" />
         </shape>
     </item>
-    <item android:id="@android:id/progress">
-        <clip>
-            <shape android:shape="rectangle">
+    <item android:id="@android:id/secondaryProgress">
+        <scale android:scaleWidth="100%" android:scaleGravity="start">
+            <shape>
+                <solid android:color="@color/widget_meter_goal" />
                 <corners android:radius="4dp" />
-                <solid android:color="@color/widget_brand_mint" />
             </shape>
-        </clip>
+        </scale>
+    </item>
+    <item android:id="@android:id/progress">
+        <scale android:scaleWidth="100%" android:scaleGravity="start">
+            <shape>
+                <solid android:color="@color/widget_brand_primary" />
+                <corners android:radius="4dp" />
+            </shape>
+        </scale>
     </item>
 </layer-list>

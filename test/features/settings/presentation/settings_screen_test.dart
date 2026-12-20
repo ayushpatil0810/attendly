@@ -122,6 +122,7 @@ void main() {
       // Buttons
       expect(find.text('Export Backup'), findsOneWidget);
       expect(find.text('Restore Backup'), findsOneWidget);
+      expect(find.text('Load Sample Data'), findsNothing);
 
       await tester.pumpWidget(const SizedBox());
       await tester.pump(Duration.zero);
@@ -404,52 +405,6 @@ void main() {
           sems.first.calculationMethod,
           AttendanceCalculationMethod.componentAverage,
         );
-
-        await tester.pumpWidget(const SizedBox());
-        await tester.pump(Duration.zero);
-      },
-    );
-
-    testWidgets(
-      'tapping Load Sample Data populates 4 subjects and 76 classes',
-      (tester) async {
-        tester.view.physicalSize = const Size(800, 1200);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-
-        await tester.pumpWidget(createWidgetUnderTest());
-        await tester.pumpAndSettle();
-
-        // Find and tap Load Sample Data tile
-        final loadTile = find.text('Load Sample Data');
-        await tester.scrollUntilVisible(loadTile, 100);
-        expect(loadTile, findsOneWidget);
-        await tester.tap(loadTile);
-        await tester.pumpAndSettle();
-
-        // Confirmation dialog appears
-        expect(find.text('Load Sample Data?'), findsOneWidget);
-
-        // Tap Load Data in dialog
-        await tester.tap(find.text('Load Data'));
-        await tester.pumpAndSettle();
-
-        expect(
-          find.text('Sample data loaded! 4 subjects & 76 classes seeded.'),
-          findsOneWidget,
-        );
-
-        // Verify database state
-        final sems = await semesterRepo.getSemesters();
-        expect(sems.length, 1);
-        expect(sems.first.name, 'Fall 2026');
-
-        final subjects = await subjectRepo.getSubjectsForSemester(sems.first.id);
-        expect(subjects.length, 4);
-
-        final allSessions = await db.select(db.attendanceSessions).get();
-        expect(allSessions.length, 76);
 
         await tester.pumpWidget(const SizedBox());
         await tester.pump(Duration.zero);

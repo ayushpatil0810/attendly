@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,12 +7,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:attendly/core/database/app_database.dart';
 import 'package:attendly/core/providers/database_provider.dart';
+import 'package:attendly/core/services/home_widget_service.dart';
 import 'package:attendly/core/shared/widgets/app_floating_dock.dart';
 import 'package:attendly/core/theme/app_theme.dart';
 import 'package:attendly/features/attendance/presentation/widgets/quick_log_sheet.dart';
 import 'package:attendly/features/onboarding/presentation/providers/onboarding_provider.dart';
 import 'package:attendly/features/semesters/data/repositories/semester_repository_impl.dart';
 import 'package:attendly/features/shell/presentation/screens/main_shell_screen.dart';
+
+class _WidgetClickService extends HomeWidgetService {
+  _WidgetClickService(this.clicks);
+
+  final Stream<Uri?> clicks;
+
+  @override
+  Future<Uri?> checkInitialLaunchUri() async => null;
+
+  @override
+  StreamSubscription<Uri?> listenToWidgetClicks(void Function(Uri?) onUri) {
+    return clicks.listen(onUri);
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -42,6 +59,40 @@ void main() {
       child: const MaterialApp(home: MainShellScreen()),
     );
   }
+
+  testWidgets('a launcher Quick Log click schedules a frame and opens the sheet', (
+    tester,
+  ) async {
+    final clicks = StreamController<Uri?>.broadcast(sync: true);
+    addTearDown(() {
+      unawaited(clicks.close());
+    });
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          homeWidgetServiceProvider.overrideWithValue(
+            _WidgetClickService(clicks.stream),
+          ),
+        ],
+        child: const MaterialApp(home: MainShellScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+
+    clicks.add(Uri.parse('attendly://quick-log'));
+
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    await tester.pumpAndSettle();
+    expect(find.byType(QuickLogSheet), findsOneWidget);
+
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(Duration.zero);
+  });
 
   testWidgets(
     'Floating dock navigates between tabs, includes Settings, and supports swipe navigation',

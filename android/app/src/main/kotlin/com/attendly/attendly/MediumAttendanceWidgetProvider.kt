@@ -17,7 +17,7 @@ class MediumAttendanceWidgetProvider : HomeWidgetProvider() {
     ) {
         appWidgetIds.forEach { widgetId ->
             val options = appWidgetManager.getAppWidgetOptions(widgetId)
-            val views = AttendanceWidgetViews.buildAdaptiveViews(context, widgetData, options)
+            val views = AttendanceWidgetViews.buildMediumViews(context, widgetData, options)
             appWidgetManager.updateAppWidget(widgetId, views)
         }
     }
@@ -30,7 +30,7 @@ class MediumAttendanceWidgetProvider : HomeWidgetProvider() {
     ) {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
         val widgetData = HomeWidgetPlugin.getData(context)
-        val views = AttendanceWidgetViews.buildAdaptiveViews(context, widgetData, newOptions)
+        val views = AttendanceWidgetViews.buildMediumViews(context, widgetData, newOptions)
         appWidgetManager.updateAppWidget(appWidgetId, views)
     }
 }

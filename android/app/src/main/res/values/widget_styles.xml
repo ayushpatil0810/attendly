@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="WidgetAttendance">
+        <item name="android:ellipsize">end</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/widget_ink</item>
+    </style>
+    <style name="WidgetAttendance.Header">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+    <style name="WidgetAttendance.Percentage">
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">16sp</item>
+        <item name="android:autoSizeMaxTextSize">34sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:letterSpacing">-0.045</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:singleLine">false</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="WidgetAttendance.Status">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/widget_muted_ink</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+    <style name="WidgetAttendance.Target">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/widget_muted_ink</item>
+        <item name="android:textSize">10sp</item>
+    </style>
+    <style name="WidgetAttendance.Subject">
+        <item name="android:textSize">12sp</item>
+    </style>
+</resources>

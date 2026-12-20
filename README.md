@@ -33,7 +33,7 @@ Attendly gives university students effortless, mathematical control over their c
 - **🧪 What-If Attendance Simulator:** Sandboxed projection workspace to model future attendance outcomes without modifying real SQLite records.
 - **📚 Multi-Component Tracking:** Full support for independent Lecture and Lab sessions per subject with equal-weight (`raw_combined`) or 50/50 (`component_average`) policies.
 - **📈 Trend Analytics & Insights:** Chronological attendance sparklines, component balance charts, and actionable performance insights.
-- **🔒 Local Backup & Restore:** Atomic JSON export/import with schema validation and one-tap sample data seeding.
+- **🔒 Local Backup & Restore:** Atomic JSON export/import with schema validation.
 - **📱 Android Home Screen Widgets:** Live attendance progress and quick-log shortcuts directly on your Android home screen.
 - **🌗 Apple HIG Aesthetics:** Pure dark and light modes, crisp hairline borders, tabular numerals, fluid motion, and zero muddy translucent overlays.
 

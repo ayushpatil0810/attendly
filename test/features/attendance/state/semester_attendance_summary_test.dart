@@ -10,6 +10,7 @@ import 'package:attendly/features/attendance/domain/entities/attendance_status.d
 import 'package:attendly/features/attendance/domain/entities/session_component.dart';
 import 'package:attendly/features/attendance/domain/entities/threshold_status.dart';
 import 'package:attendly/features/attendance/presentation/providers/attendance_providers.dart';
+import 'package:attendly/features/insights/presentation/providers/insights_providers.dart';
 import 'package:attendly/features/onboarding/presentation/providers/onboarding_provider.dart';
 import 'package:attendly/features/semesters/presentation/providers/semesters_provider.dart';
 import 'package:attendly/features/subjects/presentation/providers/subjects_provider.dart';
@@ -240,6 +241,14 @@ void main() {
       var summary = container.read(semesterAttendanceSummaryProvider).value!;
       expect(summary.threshold, 0.75);
       expect(summary.thresholdStatus, ThresholdStatus.meeting);
+      final sessionsBefore = container.read(
+        activeSemesterSessionsStreamProvider,
+      );
+      final subjectsBefore = container.read(activeSemesterSubjectsProvider);
+      expect(
+        container.read(filteredSemesterAttendanceSummaryProvider).value,
+        same(summary),
+      );
 
       // Update semester threshold to 85% (0.85)
       final sem = container.read(activeSemesterProvider)!;
@@ -254,6 +263,18 @@ void main() {
       // Now 80% is below 85%
       expect(summary.thresholdStatus, ThresholdStatus.below);
       expect(summary.recoveryResult.requiredConsecutivePresents, isNotNull);
+      expect(
+        container.read(activeSemesterSessionsStreamProvider),
+        same(sessionsBefore),
+      );
+      expect(
+        container.read(activeSemesterSubjectsProvider),
+        same(subjectsBefore),
+      );
+      expect(
+        container.read(filteredSemesterAttendanceSummaryProvider).value,
+        same(summary),
+      );
     });
 
     test('recalculates immediately when calculation method changes', () async {

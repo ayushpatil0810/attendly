@@ -59,6 +59,7 @@ void main() {
       await service.updateWidgets(null);
 
       expect(mockWrapper.savedData['semester_name'], 'Attendly');
+      expect(mockWrapper.savedData['has_semester'], isFalse);
       expect(mockWrapper.savedData['overall_percentage'], '—');
       expect(mockWrapper.savedData['overall_percentage_int'], 0);
       expect(mockWrapper.savedData['threshold_status'], 'none');
@@ -130,6 +131,7 @@ void main() {
         await service.updateWidgets(summary);
 
         expect(mockWrapper.savedData['semester_name'], 'Fall 2026');
+        expect(mockWrapper.savedData['has_semester'], isTrue);
         expect(mockWrapper.savedData['overall_percentage'], '87.5%');
         expect(mockWrapper.savedData['overall_percentage_int'], 88);
         expect(mockWrapper.savedData['threshold_percent'], 75);
@@ -152,6 +154,14 @@ void main() {
         ]);
       },
     );
+
+    test('only handles the initial widget launch once', () async {
+      final uri = Uri.parse('attendly://quick-log');
+      mockWrapper.initialUri = uri;
+
+      expect(await service.checkInitialLaunchUri(), uri);
+      expect(await service.checkInitialLaunchUri(), isNull);
+    });
 
     test('listens to widget clicks', () async {
       Uri? capturedUri;

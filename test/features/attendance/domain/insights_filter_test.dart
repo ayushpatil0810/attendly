@@ -87,6 +87,29 @@ void main() {
       expect(filtered.map((s) => s.id), containsAll([1, 2]));
     });
 
+    test(
+      'date filtering keeps input order and checks each session on a day',
+      () {
+        final filter = InsightsFilter(
+          dateRangeType: DateRangeType.custom,
+          customStartDate: DateTime(2026, 11, 1, 12),
+          customEndDate: DateTime(2026, 11, 14, 12),
+          subjectId: 10,
+          component: SessionComponent.lecture,
+        );
+        final firstDay = session2.copyWith(component: SessionComponent.lecture);
+        final otherSubject = session1.copyWith(id: 4, subjectId: 20);
+        final later = session1.copyWith(id: 5, sessionDate: '2026-11-15');
+        final sessions = [otherSubject, session1, session2, firstDay, later];
+
+        expect(filter.filterSessions(sessions), [session1, firstDay]);
+        expect(
+          filter.filterSessions(sessions),
+          sessions.where((session) => filter.matches(session)),
+        );
+      },
+    );
+
     test('Custom Date Range selects sessions strictly within range', () {
       final filter = InsightsFilter(
         dateRangeType: DateRangeType.custom,

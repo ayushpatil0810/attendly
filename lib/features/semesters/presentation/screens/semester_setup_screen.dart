@@ -4,9 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:attendly/core/services/notification_preferences_service.dart';
 import 'package:attendly/core/shared/widgets/app_button.dart';
 import 'package:attendly/core/shared/widgets/app_frame.dart';
-import 'package:attendly/core/shared/widgets/app_segmented_control.dart';
 import 'package:attendly/core/shared/widgets/app_text_field.dart';
 import 'package:attendly/core/shared/widgets/app_toast.dart';
+import 'package:attendly/core/shared/widgets/apple/apple_list_tile.dart';
 import 'package:attendly/core/theme/app_colors.dart';
 import 'package:attendly/core/theme/app_icons.dart';
 import 'package:attendly/core/theme/app_radius.dart';
@@ -29,7 +29,7 @@ class _SemesterSetupScreenState extends ConsumerState<SemesterSetupScreen> {
   final _nameController = TextEditingController();
   double _thresholdPercent = 75.0;
   AttendanceCalculationMethod _calculationMethod =
-      AttendanceCalculationMethod.rawCombined;
+      AttendanceCalculationMethod.componentAverage;
   bool _dailyReminderEnabled = true;
   TimeOfDay _reminderTime = const TimeOfDay(hour: 20, minute: 0);
   bool _isLoading = false;
@@ -211,30 +211,43 @@ class _SemesterSetupScreenState extends ConsumerState<SemesterSetupScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  AppSegmentedControl<AttendanceCalculationMethod>(
-                    items: [
-                      SegmentItem(
-                        value: AttendanceCalculationMethod.rawCombined,
-                        label:
-                            AttendanceCalculationMethod.rawCombined.displayName,
-                      ),
-                      SegmentItem(
-                        value: AttendanceCalculationMethod.componentAverage,
-                        label: AttendanceCalculationMethod
-                            .componentAverage
-                            .displayName,
-                      ),
-                    ],
-                    selectedValue: _calculationMethod,
-                    onChanged: (val) {
-                      setState(() => _calculationMethod = val);
+                  RadioGroup<AttendanceCalculationMethod>(
+                    groupValue: _calculationMethod,
+                    onChanged: (method) {
+                      if (method != null) {
+                        setState(() => _calculationMethod = method);
+                      }
                     },
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _calculationMethod.description,
-                    style: AppTypography.labelSmall.copyWith(
-                      color: colors.textSecondary,
+                    child: Column(
+                      children: [
+                        for (final (method, formula) in const [
+                          (
+                            AttendanceCalculationMethod.componentAverage,
+                            '(Lecture % + Lab %) / 2',
+                          ),
+                          (
+                            AttendanceCalculationMethod.rawCombined,
+                            '(Total Attended / Total Conducted) × 100',
+                          ),
+                        ])
+                          RadioListTile<AttendanceCalculationMethod>(
+                            value: method,
+                            contentPadding: EdgeInsets.zero,
+                            activeColor: colors.brandPrimary,
+                            title: Text(
+                              method.displayName,
+                              style: AppTypography.labelMedium.copyWith(
+                                color: colors.textPrimary,
+                              ),
+                            ),
+                            subtitle: Text(
+                              formula,
+                              style: AppTypography.bodySmall.copyWith(
+                                color: colors.textSecondary,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 28),
@@ -261,27 +274,9 @@ class _SemesterSetupScreenState extends ConsumerState<SemesterSetupScreen> {
                       children: [
                         Row(
                           children: [
-                            Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                color: colors.surfaceSubtle.withValues(
-                                  alpha: colors.isDark ? 0.6 : 0.8,
-                                ),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: colors.border.withValues(
-                                    alpha: colors.isDark ? 0.4 : 0.6,
-                                  ),
-                                  width: 0.5,
-                                ),
-                              ),
-                              alignment: Alignment.center,
-                              child: AppIcon(
-                                AppIcons.notification,
-                                size: 18,
-                                color: colors.brandPrimary,
-                              ),
+                            AppleIconTile(
+                              icon: AppIcons.notification,
+                              backgroundColor: colors.brandPrimary,
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -306,9 +301,9 @@ class _SemesterSetupScreenState extends ConsumerState<SemesterSetupScreen> {
                             ),
                             Switch.adaptive(
                               value: _dailyReminderEnabled,
-                              activeColor: colors.isDark
-                                  ? Colors.white
-                                  : colors.brandPrimary,
+                              activeThumbColor: Colors.white,
+                              activeTrackColor: colors.brandPrimary,
+                              inactiveThumbColor: Colors.white,
                               onChanged: (val) {
                                 setState(() => _dailyReminderEnabled = val);
                               },

@@ -55,7 +55,26 @@ class SemesterAttendanceSummary {
   final double targetGoal;
   final RecoveryResult goalRecoveryResult;
   final List<SubjectAttendanceSummary> subjectSummaries;
+
+  /// One point per recorded day, ordered by ascending date.
   final List<AttendanceTrendPoint> trendPoints;
+
+  AttendanceTrendPoint? trendPointForDate(String date) {
+    var low = 0;
+    var high = trendPoints.length - 1;
+    while (low <= high) {
+      final middle = low + ((high - low) ~/ 2);
+      final point = trendPoints[middle];
+      final order = point.dateStr.compareTo(date);
+      if (order == 0) return point;
+      if (order < 0) {
+        low = middle + 1;
+      } else {
+        high = middle - 1;
+      }
+    }
+    return null;
+  }
 
   int get thresholdPercent => (threshold * 100).round();
   int get targetGoalPercent => (targetGoal * 100).round();

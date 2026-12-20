@@ -40,6 +40,7 @@ class HomeWidgetService {
     : _wrapper = wrapper ?? const HomeWidgetWrapper();
 
   final HomeWidgetWrapper _wrapper;
+  bool _initialLaunchChecked = false;
 
   /// Updates native home screen widgets (Small 2x2, Medium 4x2)
   /// with actual attendance data.
@@ -85,6 +86,7 @@ class HomeWidgetService {
   }
 
   Future<void> _saveEmptyState() async {
+    await _wrapper.saveWidgetData<bool>('has_semester', false);
     await _wrapper.saveWidgetData<String>('semester_name', 'Attendly');
     await _wrapper.saveWidgetData<String>('overall_percentage', '—');
     await _wrapper.saveWidgetData<int>('overall_percentage_int', 0);
@@ -109,16 +111,21 @@ class HomeWidgetService {
   }
 
   Future<void> _saveSummaryData(SemesterAttendanceSummary summary) async {
+    await _wrapper.saveWidgetData<bool>('has_semester', true);
     final statusType = summary.meetsThreshold
         ? 'meeting'
         : summary.isBelowThreshold
         ? 'below'
+        : summary.isProvisional
+        ? 'provisional'
         : 'none';
 
     final statusLabel = summary.meetsThreshold
         ? 'Above ${summary.thresholdPercent}%'
         : summary.isBelowThreshold
         ? 'Below ${summary.thresholdPercent}%'
+        : summary.isProvisional
+        ? 'Provisional'
         : 'No Records';
 
     String attendanceAdvice;
@@ -218,7 +225,9 @@ class HomeWidgetService {
   }
 
   /// Checks if the app was initially launched by tapping a widget
-  Future<Uri?> checkInitialLaunchUri() {
+  Future<Uri?> checkInitialLaunchUri() async {
+    if (_initialLaunchChecked) return null;
+    _initialLaunchChecked = true;
     return _wrapper.initiallyLaunchedFromHomeWidget();
   }
 }

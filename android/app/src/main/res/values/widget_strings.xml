@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_attendance">Attendance</string>
+    <string name="widget_no_percentage">—</string>
+    <string name="widget_overall_percentage">Overall attendance %1$s</string>
+    <string name="widget_no_records">No records</string>
+    <string name="widget_no_semester">No semester</string>
+    <string name="widget_target">Min %1$d%%</string>
+    <string name="widget_status_with_target">%1$s. %2$s</string>
+    <string name="widget_on_track">On track</string>
+    <string name="widget_below">Below min</string>
+    <string name="widget_provisional">Provisional</string>
+    <string name="widget_log">Log class</string>
+    <string name="widget_quick_log">Quick Log</string>
+    <string name="widget_subjects">Subjects</string>
+    <string name="widget_no_subjects">No subjects yet</string>
+    <string name="widget_subject_fallback">Subject %1$d</string>
+    <string name="widget_small_name">Attendance overview</string>
+    <string name="widget_medium_name">Attendance and Quick Log</string>
+</resources>

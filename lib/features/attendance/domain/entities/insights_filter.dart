@@ -49,59 +49,10 @@ class InsightsFilter {
 
   /// Determines whether a session satisfies this filter.
   bool matches(AttendanceSession session, {DateTime? now}) {
-    // Subject filter
-    if (subjectId != null && session.subjectId != subjectId) {
-      return false;
-    }
-
-    // Component filter
-    if (component != null && session.component != component) {
-      return false;
-    }
-
-    // Date range filter
-    if (dateRangeType == DateRangeType.allTime) {
-      return true;
-    }
-
-    final sessionDate = _parseDateStr(session.sessionDate);
-    final referenceDate = now ?? DateTime.now();
-    final today = DateTime(
-      referenceDate.year,
-      referenceDate.month,
-      referenceDate.day,
-    );
-
-    switch (dateRangeType) {
-      case DateRangeType.allTime:
-        return true;
-      case DateRangeType.last7Days:
-        final sevenDaysAgo = today.subtract(const Duration(days: 6));
-        return !sessionDate.isBefore(sevenDaysAgo) &&
-            !sessionDate.isAfter(today);
-      case DateRangeType.last30Days:
-        final thirtyDaysAgo = today.subtract(const Duration(days: 29));
-        return !sessionDate.isBefore(thirtyDaysAgo) &&
-            !sessionDate.isAfter(today);
-      case DateRangeType.custom:
-        if (customStartDate != null) {
-          final start = DateTime(
-            customStartDate!.year,
-            customStartDate!.month,
-            customStartDate!.day,
-          );
-          if (sessionDate.isBefore(start)) return false;
-        }
-        if (customEndDate != null) {
-          final end = DateTime(
-            customEndDate!.year,
-            customEndDate!.month,
-            customEndDate!.day,
-          );
-          if (sessionDate.isAfter(end)) return false;
-        }
-        return true;
-    }
+    if (!_matchesSubjectAndComponent(session)) return false;
+    if (dateRangeType == DateRangeType.allTime) return true;
+    final (start, end) = _dateBounds(now);
+    return _dateMatches(session.sessionDate, start, end);
   }
 
   /// Filters a list of attendance sessions according to this filter.
@@ -110,16 +61,53 @@ class InsightsFilter {
     DateTime? now,
   }) {
     if (isDefault) return sessions;
-    return sessions.where((s) => matches(s, now: now)).toList();
+    if (dateRangeType == DateRangeType.allTime) {
+      return sessions.where(_matchesSubjectAndComponent).toList();
+    }
+
+    final (start, end) = _dateBounds(now);
+    final matchesByDate = <String, bool>{};
+    return [
+      for (final session in sessions)
+        if (_matchesSubjectAndComponent(session) &&
+            (matchesByDate[session.sessionDate] ??= _dateMatches(
+              session.sessionDate,
+              start,
+              end,
+            )))
+          session,
+    ];
   }
 
-  static DateTime _parseDateStr(String dateStr) {
+  bool _matchesSubjectAndComponent(AttendanceSession session) =>
+      (subjectId == null || session.subjectId == subjectId) &&
+      (component == null || session.component == component);
+
+  (DateTime?, DateTime?) _dateBounds(DateTime? now) {
+    switch (dateRangeType) {
+      case DateRangeType.allTime:
+        return (null, null);
+      case DateRangeType.custom:
+        return (_dateOnly(customStartDate), _dateOnly(customEndDate));
+      case DateRangeType.last7Days || DateRangeType.last30Days:
+        final today = _dateOnly(now ?? DateTime.now())!;
+        final days = dateRangeType == DateRangeType.last7Days ? 6 : 29;
+        return (today.subtract(Duration(days: days)), today);
+    }
+  }
+
+  static DateTime? _dateOnly(DateTime? date) =>
+      date == null ? null : DateTime(date.year, date.month, date.day);
+
+  static bool _dateMatches(String dateStr, DateTime? start, DateTime? end) {
     final parts = dateStr.split('-');
-    return DateTime(
+    final date = DateTime(
       int.parse(parts[0]),
       int.parse(parts[1]),
       int.parse(parts[2]),
     );
+    return (start == null || !date.isBefore(start)) &&
+        (end == null || !date.isAfter(end));
   }
 
   @override

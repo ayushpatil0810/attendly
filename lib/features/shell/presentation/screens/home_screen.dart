@@ -10,7 +10,7 @@ import 'package:attendly/core/theme/app_icons.dart';
 import 'package:attendly/core/theme/app_spacing.dart';
 import 'package:attendly/core/theme/app_typography.dart';
 import 'package:attendly/features/attendance/domain/entities/attendance_calculation_method.dart';
-import 'package:attendly/features/attendance/domain/entities/attendance_session.dart';
+import 'package:attendly/features/attendance/domain/entities/semester_attendance_summary.dart';
 import 'package:attendly/features/attendance/presentation/providers/attendance_providers.dart';
 import 'package:attendly/features/attendance/presentation/widgets/day_status_dots.dart';
 import 'package:attendly/features/dashboard/presentation/providers/dashboard_scope_provider.dart';
@@ -72,8 +72,6 @@ class HomeScreen extends ConsumerWidget {
       activeDashboardAttendanceSummaryProvider,
     );
     final scope = ref.watch(dashboardAttendanceScopeProvider);
-    final semesterSessionsAsync = ref.watch(activeSemesterSessionsStreamProvider);
-    final allSessions = semesterSessionsAsync.asData?.value ?? [];
     final dayNotesAsync = ref.watch(dayNotesForMonthProvider);
     final dayNotesMap = dayNotesAsync.value ?? {};
 
@@ -139,7 +137,7 @@ class HomeScreen extends ConsumerWidget {
 
                     // Isolated Day Section: Week strip + Daily schedule
                     _DashboardDaySection(
-                      allSessions: allSessions,
+                      summary: summary,
                       dayNotesMap: dayNotesMap,
                     ),
                     const SizedBox(height: 24),
@@ -217,11 +215,11 @@ class HomeScreen extends ConsumerWidget {
 
 class _DashboardDaySection extends StatefulWidget {
   const _DashboardDaySection({
-    required this.allSessions,
+    required this.summary,
     required this.dayNotesMap,
   });
 
-  final List<AttendanceSession> allSessions;
+  final SemesterAttendanceSummary summary;
   final Map<String, String> dayNotesMap;
 
   @override
@@ -240,12 +238,12 @@ class _DashboardDaySectionState extends State<_DashboardDaySection> {
 
   DayAttendanceStatus _getDayStatus(DateTime date) {
     final dateKey = formatDateOnly(date);
-    final daySessions =
-        widget.allSessions.where((s) => s.sessionDate == dateKey).toList();
+    final point = widget.summary.trendPointForDate(dateKey);
     final note = widget.dayNotesMap[dateKey];
-    return DayAttendanceStatus.fromSessions(
-      sessions: daySessions,
-      note: note,
+    return DayAttendanceStatus(
+      hasPresent: point != null && point.presentOnDate > 0,
+      hasAbsent: point != null && point.conductedOnDate > point.presentOnDate,
+      hasNote: note != null && note.trim().isNotEmpty,
     );
   }
 
