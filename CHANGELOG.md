@@ -5,6 +5,19 @@ All notable changes to the College Attendance Tracker (attendly) project will be
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-30
+
+### Added
+- **Monthly Attendance Browsing:** Added `DashboardMonthSelector` and `attendanceSummaryForMonthProvider` to navigate between the current and previous months directly on Home (with semester-switch reset and future-month clamping).
+- **Per-Subject Session Dates History:** Added `SubjectSessionHistorySheet` (accessible via the new **Session Dates** row inside expanded subject cards) showing month-grouped session dates, component filtering (`All` / `Lectures` / `Labs`), counts, notes, and tap-to-edit support.
+- **Unified Simulator Entry Point:** Added a single `WhatIfSimulatorCard` on Home so the Attendance Simulator is always discoverable without duplicate links across the page.
+
+### Changed
+- **Attendance Simulator Redesign (What-If Mode):** Redesigned the simulator into a distinct sandbox experience with an editorial horizontal threshold meter (ghost baseline bar, animated projected fill, and target pin), a **What-If Mode** badge, 1-tap **Attend 1 each** / **Miss 1 each** quick scenario pills, per-subject delta chips, native `AttendanceActionButton` controls with live counters and built-in decrement steppers, and a compact sticky projection bar with **Reset**.
+
+### Fixed
+- **Segmented Control Flickering:** Eliminated dark-flash color interpolation glitches across `AppSegmentedControl`, `DashboardScopeToggle`, `SubjectSessionHistorySheet`, `AppFloatingDock`, and `AppleWeekStrip` by replacing transparent-black color lerps with smooth sliding thumbs and RGB-preserving alpha transitions.
+
 ## [1.2.1] - 2026-11-18
 
 ### Fixed

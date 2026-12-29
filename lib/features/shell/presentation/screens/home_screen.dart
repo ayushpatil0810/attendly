@@ -18,11 +18,13 @@ import 'package:attendly/features/dashboard/presentation/widgets/compact_attenda
 import 'package:attendly/features/dashboard/presentation/widgets/dashboard_day_schedule_card.dart';
 import 'package:attendly/features/dashboard/presentation/widgets/dashboard_empty_state.dart';
 import 'package:attendly/features/dashboard/presentation/widgets/dashboard_header.dart';
+import 'package:attendly/features/dashboard/presentation/widgets/dashboard_month_selector.dart';
 import 'package:attendly/features/dashboard/presentation/widgets/dashboard_scope_toggle.dart';
 import 'package:attendly/features/dashboard/presentation/widgets/dashboard_subject_preview.dart';
 import 'package:attendly/features/dashboard/presentation/widgets/dashboard_trend_card.dart';
 import 'package:attendly/features/dashboard/presentation/widgets/overall_attendance_hero.dart';
 import 'package:attendly/features/dashboard/presentation/widgets/safe_absence_recovery_card.dart';
+import 'package:attendly/features/dashboard/presentation/widgets/what_if_simulator_card.dart';
 import 'package:attendly/features/insights/presentation/widgets/subject_comparison_card.dart';
 import 'package:attendly/features/semesters/presentation/providers/semesters_provider.dart';
 import 'package:attendly/features/semesters/presentation/widgets/semester_switcher_sheet.dart';
@@ -72,6 +74,10 @@ class HomeScreen extends ConsumerWidget {
       activeDashboardAttendanceSummaryProvider,
     );
     final scope = ref.watch(dashboardAttendanceScopeProvider);
+    final selectedMonth = ref.watch(selectedDashboardMonthProvider);
+    final now = DateTime.now();
+    final canGoNextMonth = selectedMonth.year < now.year ||
+        (selectedMonth.year == now.year && selectedMonth.month < now.month);
     final dayNotesAsync = ref.watch(dayNotesForMonthProvider);
     final dayNotesMap = dayNotesAsync.value ?? {};
 
@@ -105,7 +111,7 @@ class HomeScreen extends ConsumerWidget {
                   const SizedBox(height: 12),
 
                   if (hasConductedSessions) ...[
-                    // Scope Selector (Overall vs This Month)
+                    // Scope Selector (Overall vs Monthly)
                     Center(
                       child: DashboardScopeToggle(
                         selectedScope: scope,
@@ -116,10 +122,33 @@ class HomeScreen extends ConsumerWidget {
                         },
                       ),
                     ),
+                    if (scope == DashboardAttendanceScope.monthly) ...[
+                      const SizedBox(height: 10),
+                      Center(
+                        child: DashboardMonthSelector(
+                          selectedMonth: selectedMonth,
+                          canGoNext: canGoNextMonth,
+                          onPreviousMonth: () {
+                            ref
+                                .read(selectedDashboardMonthProvider.notifier)
+                                .previousMonth();
+                          },
+                          onNextMonth: () {
+                            ref
+                                .read(selectedDashboardMonthProvider.notifier)
+                                .nextMonth();
+                          },
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 12),
 
                     // Overall Attendance Hero Banner (circular gauge & large %)
-                    OverallAttendanceHero(summary: displaySummary, scope: scope),
+                    OverallAttendanceHero(
+                      summary: displaySummary,
+                      scope: scope,
+                      selectedMonth: selectedMonth,
+                    ),
                     const SizedBox(height: 16),
 
                     // Compact session counts (conducted, present, absent + components)
@@ -162,6 +191,10 @@ class HomeScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 12),
 
+                    // Single clean entry point to Attendance Simulator
+                    WhatIfSimulatorCard(summary: summary),
+                    const SizedBox(height: 16),
+
                     // Attendance trend visualization
                     DashboardTrendCard(
                       trendPoints: displaySummary.trendPoints,
@@ -176,7 +209,11 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ] else ...[
                     // Overall Attendance Hero Banner
-                    OverallAttendanceHero(summary: displaySummary, scope: scope),
+                    OverallAttendanceHero(
+                      summary: displaySummary,
+                      scope: scope,
+                      selectedMonth: selectedMonth,
+                    ),
                     const SizedBox(height: 20),
 
                     // Empty dashboard guide when no sessions recorded yet
@@ -194,6 +231,8 @@ class HomeScreen extends ConsumerWidget {
                         threshold: activeSemester.attendanceThreshold,
                         onNavigateToSubjects: onNavigateToSubjects,
                       ),
+                      const SizedBox(height: 20),
+                      WhatIfSimulatorCard(summary: summary),
                     ],
                   ],
                 ],

@@ -22,6 +22,7 @@ import 'package:attendly/features/semesters/presentation/widgets/semester_switch
 import 'package:attendly/features/subjects/domain/entities/subject.dart';
 import 'package:attendly/features/subjects/presentation/providers/subjects_provider.dart';
 import 'package:attendly/features/subjects/presentation/widgets/subject_form_sheet.dart';
+import 'package:attendly/features/subjects/presentation/widgets/subject_session_history_sheet.dart';
 
 class SubjectsScreen extends ConsumerWidget {
   const SubjectsScreen({super.key});
@@ -861,7 +862,79 @@ class _SubjectCardState extends State<_SubjectCard> {
           const SizedBox(height: 12),
         ],
 
-        // 3. Action Row: Log Attendance (AppButton) + Edit & Delete
+        // 3. Per-subject session dates entry point
+        Semantics(
+          button: true,
+          label: 'View session dates for ${widget.subject.name}',
+          child: Material(
+            color: colors.surfaceSubtle.withValues(
+              alpha: colors.isDark ? 0.5 : 0.7,
+            ),
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              onTap: () {
+                showSubjectSessionHistorySheet(
+                  context: context,
+                  subject: widget.subject,
+                );
+              },
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                width: double.infinity,
+                constraints: const BoxConstraints(minHeight: 44),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: colors.border.withValues(
+                      alpha: colors.isDark ? 0.4 : 0.5,
+                    ),
+                    width: 0.5,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    AppIcon(
+                      AppIcons.calendar,
+                      size: 16,
+                      color: colors.brandPrimary,
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Session Dates',
+                      style: AppTypography.subhead.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '${summary?.totalConducted ?? 0} ${(summary?.totalConducted ?? 0) == 1 ? 'session' : 'sessions'}',
+                      style: AppTypography.footnote.copyWith(
+                        color: colors.textSecondary,
+                        fontWeight: FontWeight.w500,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    AppIcon(
+                      AppIcons.caretRight,
+                      size: 16,
+                      color: colors.textTertiary,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        // 4. Action Row: Log Attendance (AppButton) + Edit & Delete
         Row(
           children: [
             Expanded(

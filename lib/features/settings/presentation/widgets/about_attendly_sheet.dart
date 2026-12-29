@@ -50,7 +50,7 @@ class AboutAttendlySheet extends StatelessWidget {
   static const String repositoryUrl =
       'https://github.com/ayushpatil0810/attendly';
   static const String repositoryDisplay = 'ayushpatil0810/attendly';
-  static const String appVersion = '1.0.0';
+  static const String appVersion = '1.1.0';
 
   Future<void> _openUrl(BuildContext context, String urlString) async {
     HapticFeedback.lightImpact();

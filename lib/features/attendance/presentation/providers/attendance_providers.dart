@@ -339,9 +339,24 @@ final semesterAttendanceSummaryProvider =
       return AsyncData(summary);
     });
 
-/// Reactive provider yielding attendance summary for sessions in the current calendar month only.
-final currentMonthAttendanceSummaryProvider =
-    Provider<AsyncValue<SemesterAttendanceSummary?>>((ref) {
+/// Reactive provider yielding all sessions for a specific subject in the active semester,
+/// preserving newest-first ordering (sessionDate DESC, id DESC).
+final sessionsForSubjectProvider =
+    Provider.family<AsyncValue<List<AttendanceSession>>, int>((ref, subjectId) {
+      final sessionsAsync = ref.watch(activeSemesterSessionsStreamProvider);
+      return sessionsAsync.whenData(
+        (sessions) =>
+            sessions.where((s) => s.subjectId == subjectId).toList(),
+      );
+    });
+
+/// Reactive provider yielding attendance summary for sessions in the given calendar month.
+/// The [month] parameter should be normalized to day 1 (e.g. DateTime(year, month, 1)).
+final attendanceSummaryForMonthProvider =
+    Provider.family<AsyncValue<SemesterAttendanceSummary?>, DateTime>((
+      ref,
+      month,
+    ) {
       final activeSemester = ref.watch(activeSemesterProvider);
       if (activeSemester == null) {
         return const AsyncData(null);
@@ -384,9 +399,8 @@ final currentMonthAttendanceSummaryProvider =
       final sessions = sessionsAsync.value ?? [];
       final calculator = ref.watch(attendanceCalculatorProvider);
 
-      final now = DateTime.now();
       final yearMonthPrefix =
-          '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}';
+          '${month.year.toString().padLeft(4, '0')}-${month.month.toString().padLeft(2, '0')}';
       final monthSessions = sessions
           .where((s) => s.sessionDate.startsWith(yearMonthPrefix))
           .toList();
@@ -398,6 +412,15 @@ final currentMonthAttendanceSummaryProvider =
       );
 
       return AsyncData(summary);
+    });
+
+/// Reactive provider yielding attendance summary for sessions in the current calendar month only.
+final currentMonthAttendanceSummaryProvider =
+    Provider<AsyncValue<SemesterAttendanceSummary?>>((ref) {
+      final now = DateTime.now();
+      return ref.watch(
+        attendanceSummaryForMonthProvider(DateTime(now.year, now.month, 1)),
+      );
     });
 
 final dayNoteRepositoryProvider = Provider<DayNoteRepository>((ref) {

@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:attendly/app/router/route_names.dart';
 import 'package:attendly/core/theme/app_colors.dart';
-import 'package:attendly/core/theme/app_icons.dart';
 import 'package:attendly/core/theme/app_spacing.dart';
 import 'package:attendly/core/theme/app_typography.dart';
 import 'package:attendly/features/attendance/domain/entities/attendance_calculation_method.dart';
@@ -84,36 +81,6 @@ class SafeAbsenceRecoveryCard extends StatelessWidget {
                   fontSize: 13.5,
                 ),
               ),
-              const SizedBox(height: 12),
-              GestureDetector(
-                onTap: () {
-                  context.push(RouteNames.simulatorPath);
-                },
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AppIcon(
-                      AppIcons.insights,
-                      size: 14,
-                      color: colors.brandPrimary,
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      'Simulate What-if',
-                      style: AppTypography.caption1.copyWith(
-                        color: colors.brandPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(width: 3),
-                    AppIcon(
-                      AppIcons.forward,
-                      size: 11,
-                      color: colors.brandPrimary,
-                    ),
-                  ],
-                ),
-              ),
             ],
           ),
         ),
@@ -175,36 +142,6 @@ class SafeAbsenceRecoveryCard extends StatelessWidget {
                 style: AppTypography.subhead.copyWith(
                   color: colors.textSecondary,
                   fontSize: 13.5,
-                ),
-              ),
-              const SizedBox(height: 12),
-              GestureDetector(
-                onTap: () {
-                  context.push(RouteNames.simulatorPath);
-                },
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AppIcon(
-                      AppIcons.insights,
-                      size: 14,
-                      color: colors.brandPrimary,
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      'Simulate What-if',
-                      style: AppTypography.caption1.copyWith(
-                        color: colors.brandPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(width: 3),
-                    AppIcon(
-                      AppIcons.forward,
-                      size: 11,
-                      color: colors.brandPrimary,
-                    ),
-                  ],
                 ),
               ),
             ],

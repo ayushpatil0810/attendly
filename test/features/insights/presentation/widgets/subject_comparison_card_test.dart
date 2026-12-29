@@ -133,9 +133,16 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // 1. Segmented control exists
+        // 1. Segmented control exists and uses sliding thumb (AnimatedAlign)
         expect(
           find.byType(AppSegmentedControl<SessionComponent>),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(AppSegmentedControl<SessionComponent>),
+            matching: find.byType(AnimatedAlign),
+          ),
           findsOneWidget,
         );
         expect(find.text('Lectures'), findsOneWidget);
@@ -147,8 +154,10 @@ void main() {
         expect(find.text('(10/10)'), findsOneWidget);
         expect(find.text('Machine Learning Lab'), findsNothing);
 
-        // 3. Switch to Labs tab
+        // 3. Switch to Labs tab smoothly (no exceptions / dark lerp flash)
         await tester.tap(find.text('Labs'));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(tester.takeException(), isNull);
         await tester.pumpAndSettle();
 
         // 4. Now shows "Machine Learning Lab" with 25% (1/4)

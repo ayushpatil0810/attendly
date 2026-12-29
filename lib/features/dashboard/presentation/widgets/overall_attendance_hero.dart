@@ -17,6 +17,7 @@ class OverallAttendanceHero extends StatelessWidget {
     super.key,
     required this.summary,
     this.scope = DashboardAttendanceScope.overall,
+    this.selectedMonth,
   });
 
   static const double _chartSize = 196;
@@ -24,6 +25,7 @@ class OverallAttendanceHero extends StatelessWidget {
 
   final SemesterAttendanceSummary summary;
   final DashboardAttendanceScope scope;
+  final DateTime? selectedMonth;
 
   Color _getStatusColor(BuildContext context) {
     final colors = context.colors;
@@ -62,9 +64,13 @@ class OverallAttendanceHero extends StatelessWidget {
     final progress = summary.overallPercentage != null
         ? (summary.overallPercentage! / 100.0).clamp(0.0, 1.0)
         : 0.0;
-    final monthName = DateFormat('MMMM').format(DateTime.now());
-    final labelText = scope == DashboardAttendanceScope.thisMonth
-        ? '$monthName Attendance'
+    final now = DateTime.now();
+    final month = selectedMonth ?? now;
+    final monthLabel = month.year == now.year
+        ? DateFormat('MMMM').format(month)
+        : DateFormat('MMM yyyy').format(month);
+    final labelText = scope == DashboardAttendanceScope.monthly
+        ? '$monthLabel Attendance'
         : 'Total Percentage';
 
     return Semantics(

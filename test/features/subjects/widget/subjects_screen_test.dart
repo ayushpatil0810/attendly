@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:attendly/core/database/app_database.dart';
 import 'package:attendly/core/providers/database_provider.dart';
@@ -15,6 +16,7 @@ import 'package:attendly/features/onboarding/presentation/providers/onboarding_p
 import 'package:attendly/features/semesters/data/repositories/semester_repository_impl.dart';
 import 'package:attendly/features/subjects/data/repositories/subject_repository_impl.dart';
 import 'package:attendly/features/subjects/presentation/screens/subjects_screen.dart';
+import 'package:attendly/features/subjects/presentation/widgets/subject_session_history_sheet.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -432,6 +434,101 @@ void main() {
       // Verify Lab row: 1/4 · 25% with 'Need 8'
       expect(find.text('1/4 · 25%'), findsOneWidget);
       expect(find.text('Need 8'), findsWidgets);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(Duration.zero);
+    },
+  );
+
+  testWidgets(
+    'Session Dates opens SubjectSessionHistorySheet showing only that subject dates and filters by component',
+    (tester) async {
+      final semRepo = SemesterRepositoryImpl(db);
+      final semId = await semRepo.createSemester(
+        name: 'Spring 2026',
+        attendanceThreshold: 0.75,
+      );
+      prefs.setInt('selected_active_semester_id_v1', semId);
+
+      final subjRepo = SubjectRepositoryImpl(db);
+      final osId = await subjRepo.createSubject(
+        semesterId: semId,
+        name: 'Operating Systems',
+        lectureEnabled: true,
+        labEnabled: true,
+      );
+      final dbId = await subjRepo.createSubject(
+        semesterId: semId,
+        name: 'Database Systems',
+        lectureEnabled: true,
+        labEnabled: false,
+      );
+
+      final attRepo = AttendanceRepositoryImpl(db);
+      final lecDate = DateTime(2026, 3, 2);
+      final labDate = DateTime(2026, 3, 5);
+      final otherDate = DateTime(2026, 3, 9);
+
+      await attRepo.createSession(
+        subjectId: osId,
+        sessionDate: '2026-03-02',
+        component: SessionComponent.lecture,
+        status: AttendanceStatus.present,
+      );
+      await attRepo.createSession(
+        subjectId: osId,
+        sessionDate: '2026-03-05',
+        component: SessionComponent.lab,
+        status: AttendanceStatus.absent,
+      );
+      await attRepo.createSession(
+        subjectId: dbId,
+        sessionDate: '2026-03-09',
+        component: SessionComponent.lecture,
+        status: AttendanceStatus.present,
+      );
+
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.pumpAndSettle();
+
+      // Expand Operating Systems
+      await tester.tap(find.text('Operating Systems'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Session Dates'), findsOneWidget);
+      await tester.tap(find.text('Session Dates'));
+      await tester.pumpAndSettle();
+
+      final sheet = find.byType(SubjectSessionHistorySheet);
+      expect(sheet, findsOneWidget);
+
+      final lecDateStr = DateFormat('EEE, d MMM yyyy').format(lecDate);
+      final labDateStr = DateFormat('EEE, d MMM yyyy').format(labDate);
+      final otherDateStr = DateFormat('EEE, d MMM yyyy').format(otherDate);
+
+      expect(find.descendant(of: sheet, matching: find.text(lecDateStr)), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text(labDateStr)), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text(otherDateStr)), findsNothing);
+      expect(find.descendant(of: sheet, matching: find.text('March 2026')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: sheet,
+          matching: find.text('2 sessions · 1 Present · 1 Absent'),
+        ),
+        findsOneWidget,
+      );
+
+      // Filter by Lectures
+      await tester.tap(find.descendant(of: sheet, matching: find.text('Lectures')));
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: sheet, matching: find.text(lecDateStr)), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text(labDateStr)), findsNothing);
+
+      // Filter by Labs
+      await tester.tap(find.descendant(of: sheet, matching: find.text('Labs')));
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: sheet, matching: find.text(lecDateStr)), findsNothing);
+      expect(find.descendant(of: sheet, matching: find.text(labDateStr)), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
       await tester.pump(Duration.zero);

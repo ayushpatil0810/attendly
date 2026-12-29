@@ -2,18 +2,23 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:attendly/app/router/route_names.dart';
 import 'package:attendly/core/database/app_database.dart';
 import 'package:attendly/core/providers/database_provider.dart';
 import 'package:attendly/features/attendance/data/repositories/attendance_repository_impl.dart';
 import 'package:attendly/features/attendance/domain/entities/attendance_calculation_method.dart';
 import 'package:attendly/features/attendance/domain/entities/attendance_status.dart';
 import 'package:attendly/features/attendance/domain/entities/session_component.dart';
+import 'package:attendly/features/dashboard/presentation/widgets/compact_attendance_stats.dart';
 import 'package:attendly/features/dashboard/presentation/widgets/dashboard_trend_card.dart';
 import 'package:attendly/features/dashboard/presentation/widgets/overall_attendance_hero.dart';
 import 'package:attendly/features/onboarding/presentation/providers/onboarding_provider.dart';
 import 'package:attendly/features/semesters/data/repositories/semester_repository_impl.dart';
 import 'package:attendly/features/shell/presentation/screens/home_screen.dart';
+import 'package:attendly/features/simulator/presentation/screens/simulator_screen.dart';
 import 'package:attendly/features/subjects/data/repositories/subject_repository_impl.dart';
 
 void main() {
@@ -589,7 +594,7 @@ void main() {
     );
 
     testWidgets(
-      'toggles between Overall and This Month attendance scope on dashboard',
+      'toggles between Overall and Monthly scope and navigates to previous months',
       (tester) async {
         final semRepo = SemesterRepositoryImpl(db);
         final semId = await semRepo.createSemester(
@@ -607,20 +612,23 @@ void main() {
         );
 
         final now = DateTime.now();
+        final prevMonth = DateTime(now.year, now.month - 1, 1);
         final currentMonthStr =
             '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-05';
+        final prevMonthPrefix =
+            '${prevMonth.year.toString().padLeft(4, '0')}-${prevMonth.month.toString().padLeft(2, '0')}';
 
         final attRepo = AttendanceRepositoryImpl(db);
-        // Past month sessions (4 conducted: 2 present, 2 absent)
+        // Previous month sessions (2 conducted: 1 present, 1 absent = 50%)
         await attRepo.createSession(
           subjectId: subId,
-          sessionDate: '2025-01-01',
+          sessionDate: '$prevMonthPrefix-01',
           component: SessionComponent.lecture,
           status: AttendanceStatus.present,
         );
         await attRepo.createSession(
           subjectId: subId,
-          sessionDate: '2025-01-02',
+          sessionDate: '$prevMonthPrefix-02',
           component: SessionComponent.lecture,
           status: AttendanceStatus.absent,
         );
@@ -642,30 +650,194 @@ void main() {
         await tester.pumpWidget(createWidgetUnderTest());
         await tester.pumpAndSettle();
 
-        // 1. Initially Overall: Total Conducted = 4 (2 past + 2 current)
+        // 1. Initially Overall: Total Conducted = 4 (2 prev month + 2 current month)
         expect(find.text('Overall'), findsOneWidget);
-        expect(find.text('This Month'), findsOneWidget);
+        expect(find.text('Monthly'), findsOneWidget);
         expect(find.text('Total Percentage'), findsOneWidget);
-        expect(find.text('4'), findsOneWidget); // Conducted
+        expect(
+          find.descendant(
+            of: find.byType(CompactAttendanceStats),
+            matching: find.text('4'),
+          ),
+          findsOneWidget,
+        );
 
-        // 2. Tap "This Month"
-        await tester.tap(find.text('This Month'));
+        // 2. Tap "Monthly" -> shows current month (2 conducted, 2 present = 100%)
+        await tester.tap(find.text('Monthly'));
         await tester.pumpAndSettle();
 
-        // Current month has 2 sessions (2 present = 100%)
+        final currentMonthHeroLabel =
+            '${DateFormat('MMMM').format(now)} Attendance';
         expect(find.text('Total Percentage'), findsNothing);
-        expect(find.text('100%'), findsOneWidget);
-        expect(find.text('2'), findsNWidgets(2)); // Conducted 2, Present 2
+        expect(find.text(currentMonthHeroLabel), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(OverallAttendanceHero),
+            matching: find.text('100%'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(CompactAttendanceStats),
+            matching: find.text('2'),
+          ),
+          findsNWidgets(2), // Conducted 2, Present 2
+        );
 
-        // 3. Tap "Overall" again
+        // Next month button is disabled while on current month
+        final nextBtnCurrent = tester.widget<IconButton>(
+          find.widgetWithIcon(IconButton, Icons.arrow_forward),
+        );
+        expect(nextBtnCurrent.onPressed, isNull);
+
+        // 3. Navigate to previous month -> shows previous month (1/2 = 50%)
+        await tester.tap(find.byTooltip('Previous month'));
+        await tester.pumpAndSettle();
+
+        final prevMonthLabel = DateFormat('MMMM yyyy').format(prevMonth);
+        final prevMonthHeroLabel = prevMonth.year == now.year
+            ? '${DateFormat('MMMM').format(prevMonth)} Attendance'
+            : '${DateFormat('MMM yyyy').format(prevMonth)} Attendance';
+        expect(find.text(prevMonthLabel), findsOneWidget);
+        expect(find.text(prevMonthHeroLabel), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(OverallAttendanceHero),
+            matching: find.text('50%'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(CompactAttendanceStats),
+            matching: find.text('2'),
+          ),
+          findsOneWidget, // Conducted 2
+        );
+        expect(
+          find.descendant(
+            of: find.byType(CompactAttendanceStats),
+            matching: find.text('1'),
+          ),
+          findsOneWidget, // Present 1
+        );
+
+        // 4. Tap "Next month" to return to current month
+        await tester.tap(find.byTooltip('Next month'));
+        await tester.pumpAndSettle();
+
+        expect(find.text(currentMonthHeroLabel), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(OverallAttendanceHero),
+            matching: find.text('100%'),
+          ),
+          findsOneWidget,
+        );
+
+        // 5. Tap "Overall" again
         await tester.tap(find.text('Overall'));
         await tester.pumpAndSettle();
 
         expect(find.text('Total Percentage'), findsOneWidget);
-        expect(find.text('4'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(CompactAttendanceStats),
+            matching: find.text('4'),
+          ),
+          findsOneWidget,
+        );
 
         await tester.pumpWidget(const SizedBox());
         await tester.pump(Duration.zero);
+      },
+    );
+
+    testWidgets(
+      'HomeScreen shows a single Attendance Simulator card and opens SimulatorScreen under Component Average and Raw Combined',
+      (tester) async {
+        Future<void> pumpHomeForMethod(
+          AttendanceCalculationMethod method,
+        ) async {
+          final semRepo = SemesterRepositoryImpl(db);
+          final semId = await semRepo.createSemester(
+            name: 'Term ${method.name}',
+            attendanceThreshold: 0.75,
+            calculationMethod: method,
+          );
+          prefs.setInt('selected_active_semester_id_v1', semId);
+
+          final subRepo = SubjectRepositoryImpl(db);
+          final subId = await subRepo.createSubject(
+            semesterId: semId,
+            name: 'Physics',
+            lectureEnabled: true,
+            labEnabled: true,
+          );
+
+          final attRepo = AttendanceRepositoryImpl(db);
+          await attRepo.createSession(
+            subjectId: subId,
+            sessionDate: '2026-04-01',
+            component: SessionComponent.lecture,
+            status: AttendanceStatus.present,
+          );
+          if (method == AttendanceCalculationMethod.rawCombined) {
+            await attRepo.createSession(
+              subjectId: subId,
+              sessionDate: '2026-04-02',
+              component: SessionComponent.lab,
+              status: AttendanceStatus.present,
+            );
+          }
+
+          final router = GoRouter(
+            initialLocation: RouteNames.homePath,
+            routes: [
+              GoRoute(
+                path: RouteNames.homePath,
+                builder: (context, state) =>
+                    HomeScreen(onNavigateToSubjects: () {}),
+              ),
+              GoRoute(
+                path: RouteNames.simulatorPath,
+                builder: (context, state) => const SimulatorScreen(),
+              ),
+            ],
+          );
+
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                databaseProvider.overrideWithValue(db),
+                sharedPreferencesProvider.overrideWithValue(prefs),
+              ],
+              child: MaterialApp.router(routerConfig: router),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          // Exactly one Attendance Simulator entry point on HomeScreen
+          expect(find.text('Attendance Simulator'), findsOneWidget);
+          expect(find.byTooltip('Attendance Simulator'), findsNothing);
+          expect(find.text('Simulate What-if'), findsNothing);
+          expect(find.text('Simulator'), findsNothing);
+
+          await tester.ensureVisible(find.text('Attendance Simulator'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Attendance Simulator'));
+          await tester.pumpAndSettle();
+
+          expect(find.byType(SimulatorScreen), findsOneWidget);
+          expect(find.text('Attendance Simulator'), findsOneWidget);
+
+          await tester.pumpWidget(const SizedBox());
+          await tester.pump(Duration.zero);
+        }
+
+        await pumpHomeForMethod(AttendanceCalculationMethod.componentAverage);
+        await pumpHomeForMethod(AttendanceCalculationMethod.rawCombined);
       },
     );
 

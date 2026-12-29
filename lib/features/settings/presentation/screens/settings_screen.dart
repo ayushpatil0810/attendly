@@ -76,7 +76,7 @@ class SettingsScreen extends ConsumerWidget {
                         vertical: 8,
                       ),
                       child: Text(
-                        'Attendly 1.0.0 • Open Source',
+                        'Attendly 1.1.0 • Open Source',
                         style: AppTypography.caption2.copyWith(
                           color: colors.textSecondary.withValues(alpha: 0.6),
                           letterSpacing: 0.3,

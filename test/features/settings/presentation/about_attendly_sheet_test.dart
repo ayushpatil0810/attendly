@@ -81,7 +81,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Attendly'), findsOneWidget);
-      expect(find.text('Version 1.0.0'), findsOneWidget);
+      expect(find.text('Version 1.1.0'), findsOneWidget);
 
       expect(find.text('DEVELOPER'), findsOneWidget);
       expect(find.text('Ayush Patil'), findsOneWidget);

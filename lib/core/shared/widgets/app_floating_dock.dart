@@ -159,11 +159,10 @@ class _DockItem extends StatelessWidget {
         ? Duration.zero
         : const Duration(milliseconds: 240);
 
-    final itemBg = isSelected
-        ? (colors.isDark
-            ? Colors.white.withValues(alpha: 0.22)
-            : const Color(0xFF09090B).withValues(alpha: 0.08))
-        : Colors.transparent;
+    final selectedBg = colors.isDark
+        ? Colors.white.withValues(alpha: 0.22)
+        : const Color(0xFF09090B).withValues(alpha: 0.08);
+    final itemBg = isSelected ? selectedBg : selectedBg.withValues(alpha: 0.0);
 
     final selectedFg = colors.isDark ? Colors.white : colors.textPrimary;
     final unselectedFg = colors.isDark

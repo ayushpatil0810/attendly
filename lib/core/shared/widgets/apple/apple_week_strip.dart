@@ -121,7 +121,9 @@ class AppleWeekStrip extends StatelessWidget {
                       curve: Curves.easeOutCubic,
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
-                        color: isSelected ? activeBg : Colors.transparent,
+                        color: isSelected
+                            ? activeBg
+                            : activeBg.withValues(alpha: 0.0),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Column(

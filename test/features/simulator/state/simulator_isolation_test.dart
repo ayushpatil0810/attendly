@@ -128,27 +128,108 @@ void main() {
       },
     );
 
+    test('Removing a hypothetical session does not delete actual records', () async {
+      container
+          .read(simulatorControllerProvider.notifier)
+          .addSession(
+            subjectId: subjectId,
+            component: SessionComponent.lab,
+            status: AttendanceStatus.present,
+          );
+
+      final hypoId = container.read(simulatorControllerProvider).first.id;
+      container
+          .read(simulatorControllerProvider.notifier)
+          .removeSession(hypoId);
+
+      expect(container.read(simulatorControllerProvider), isEmpty);
+
+      // Verify SQLite row still exists!
+      final count = await getRealDatabaseSessionCount();
+      expect(count, equals(1));
+    });
+
     test(
-      'Removing a hypothetical session does not delete actual records',
+      'removeLastMatchingSession removes only one matching hypothetical session without touching SQLite',
       () async {
+        final controller = container.read(simulatorControllerProvider.notifier);
+        controller.addSession(
+          subjectId: subjectId,
+          component: SessionComponent.lecture,
+          status: AttendanceStatus.present,
+        );
+        controller.addSession(
+          subjectId: subjectId,
+          component: SessionComponent.lecture,
+          status: AttendanceStatus.absent,
+        );
+        controller.addSession(
+          subjectId: subjectId,
+          component: SessionComponent.lecture,
+          status: AttendanceStatus.present,
+        );
+
+        expect(container.read(simulatorControllerProvider).length, equals(3));
+
+        controller.removeLastMatchingSession(
+          subjectId: subjectId,
+          component: SessionComponent.lecture,
+          status: AttendanceStatus.present,
+        );
+
+        final remaining = container.read(simulatorControllerProvider);
+        expect(remaining.length, equals(2));
+        expect(remaining.where((s) => s.isPresent).length, equals(1));
+        expect(remaining.where((s) => s.isAbsent).length, equals(1));
+
+        // Real SQLite DB count strictly unchanged
+        expect(await getRealDatabaseSessionCount(), equals(1));
+      },
+    );
+
+    test(
+      'addOnePerSubject adds 1 hypothetical session per subject without touching SQLite',
+      () async {
+        final subjRepo = SubjectRepositoryImpl(db);
+        final secondSubjId = await subjRepo.createSubject(
+          semesterId: semesterId,
+          name: 'Networks',
+          lectureEnabled: false,
+          labEnabled: true,
+        );
+        final subjects = await subjRepo.getSubjectsForSemester(semesterId);
+        expect(subjects.length, equals(2));
+
         container
             .read(simulatorControllerProvider.notifier)
-            .addSession(
-              subjectId: subjectId,
-              component: SessionComponent.lab,
-              status: AttendanceStatus.present,
+            .addOnePerSubject(
+              subjects: subjects,
+              status: AttendanceStatus.absent,
             );
 
-        final hypoId = container.read(simulatorControllerProvider).first.id;
-        container
-            .read(simulatorControllerProvider.notifier)
-            .removeSession(hypoId);
+        final hypo = container.read(simulatorControllerProvider);
+        expect(hypo.length, equals(2));
+        expect(
+          hypo.any(
+            (s) =>
+                s.subjectId == subjectId &&
+                s.component == SessionComponent.lecture &&
+                s.isAbsent,
+          ),
+          isTrue,
+        );
+        expect(
+          hypo.any(
+            (s) =>
+                s.subjectId == secondSubjId &&
+                s.component == SessionComponent.lab &&
+                s.isAbsent,
+          ),
+          isTrue,
+        );
 
-        expect(container.read(simulatorControllerProvider), isEmpty);
-
-        // Verify SQLite row still exists!
-        final count = await getRealDatabaseSessionCount();
-        expect(count, equals(1));
+        // Real SQLite DB count strictly unchanged
+        expect(await getRealDatabaseSessionCount(), equals(1));
       },
     );
 

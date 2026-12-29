@@ -6,6 +6,7 @@ import 'package:attendly/features/attendance/domain/entities/simulator_projectio
 import 'package:attendly/features/attendance/domain/services/scenario_calculator.dart';
 import 'package:attendly/features/attendance/presentation/providers/attendance_providers.dart';
 import 'package:attendly/features/semesters/presentation/providers/semesters_provider.dart';
+import 'package:attendly/features/subjects/domain/entities/subject.dart';
 import 'package:attendly/features/subjects/presentation/providers/subjects_provider.dart';
 
 final scenarioCalculatorProvider = Provider<ScenarioCalculator>((ref) {
@@ -57,6 +58,32 @@ class SimulatorController extends Notifier<List<HypotheticalSession>> {
     state = [...state, ...newSessions];
   }
 
+  /// Adds one hypothetical session per subject using its primary enabled
+  /// component (Lecture if enabled, otherwise Lab). Strictly in-memory.
+  void addOnePerSubject({
+    required List<Subject> subjects,
+    required AttendanceStatus status,
+  }) {
+    final newSessions = <HypotheticalSession>[];
+    final baseTime = DateTime.now().microsecondsSinceEpoch;
+    for (final subject in subjects) {
+      if (!subject.lectureEnabled && !subject.labEnabled) continue;
+      final component = subject.lectureEnabled
+          ? SessionComponent.lecture
+          : SessionComponent.lab;
+      newSessions.add(
+        HypotheticalSession(
+          id: 'hypo_${baseTime}_${_nextId++}',
+          subjectId: subject.id,
+          component: component,
+          status: status,
+        ),
+      );
+    }
+    if (newSessions.isEmpty) return;
+    state = [...state, ...newSessions];
+  }
+
   /// Toggles status between Present and Absent for a hypothetical session.
   void toggleSessionStatus(String id) {
     state = state.map((s) {
@@ -92,6 +119,24 @@ class SimulatorController extends Notifier<List<HypotheticalSession>> {
   /// Removes a hypothetical session by its ID.
   void removeSession(String id) {
     state = state.where((s) => s.id != id).toList();
+  }
+
+  /// Removes the most recently added hypothetical session matching the given
+  /// subject, component, and status. Used by AttendanceActionButton's stepper.
+  void removeLastMatchingSession({
+    required int subjectId,
+    required SessionComponent component,
+    required AttendanceStatus status,
+  }) {
+    final index = state.lastIndexWhere(
+      (s) =>
+          s.subjectId == subjectId &&
+          s.component == component &&
+          s.status == status,
+    );
+    if (index == -1) return;
+    final updated = [...state]..removeAt(index);
+    state = updated;
   }
 
   /// Resets and clears all hypothetical sessions.
